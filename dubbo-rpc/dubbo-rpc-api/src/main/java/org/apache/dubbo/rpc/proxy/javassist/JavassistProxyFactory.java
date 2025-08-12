@@ -59,13 +59,13 @@ public class JavassistProxyFactory extends AbstractProxyFactory {
             }
         }
     }
-
     @Override
     public <T> Invoker<T> getInvoker(T proxy, Class<T> type, URL url) {
         try {
             // TODO Wrapper cannot handle this scenario correctly: the classname contains '$'
+            //todo [invoker包装经典1]获取invoker的入口，只有先获取了invoker才能导出服务,这个wrapper类也就是通过javassist生成特定格式的代码，再载入jvm，增强被代理类，这样可以避免使用反射，这个类可以使用arthas的jad反编译查看，可发现dubbo为每一个Refrence、Service的类生成了一个Wrapper对象，是一种代理的玩法，可避免使用反射
             final Wrapper wrapper = Wrapper.getWrapper(proxy.getClass().getName().indexOf('$') < 0 ? proxy.getClass() : type);
-            return new AbstractProxyInvoker<T>(proxy, type, url) {
+            return new AbstractProxyInvoker<T>(proxy, type, url) {//todo [invoker包装经典2]实际上invoker的类型都是AbstractInvoker，核心方法是wrapper.invokeMethod
                 @Override
                 protected Object doInvoke(T proxy, String methodName,
                                           Class<?>[] parameterTypes,

@@ -319,7 +319,7 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
 
     private void exportServices() {
         for (ServiceConfigBase sc : configManager.getServices()) {
-            exportServiceInternal(sc);
+            exportServiceInternal(sc);//todo [export源码1]服务导出入口
         }
     }
 
@@ -336,7 +336,7 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 try {
                     if (!sc.isExported()) {
-                        sc.export();
+                        sc.export();//todo [export源码2]导出入口2
                         exportedServices.add(sc);
                     }
                 } catch (Throwable t) {

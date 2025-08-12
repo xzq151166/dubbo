@@ -35,7 +35,7 @@ public class DubboExporter<T> extends AbstractExporter<T> {
         super(invoker);
         this.key = key;
         this.exporterMap = exporterMap;
-        exporterMap.put(key, this);
+        exporterMap.put(key, this);//todo [export源码6.5]将invoker放入exporterMap中
     }
 
     @Override

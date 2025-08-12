@@ -64,7 +64,7 @@ public class FailoverClusterInvoker<T> extends AbstractClusterInvoker<T> {
         RpcException le = null; // last exception.
         List<Invoker<T>> invoked = new ArrayList<Invoker<T>>(copyInvokers.size()); // invoked invokers.
         Set<String> providers = new HashSet<String>(len);
-        for (int i = 0; i < len; i++) {
+        for (int i = 0; i < len; i++) {//todo [消费者调用13]消费者调用重试机制，其实就是一个for循环
             //Reselect before retry to avoid a change of candidate `invokers`.
             //NOTE: if `invokers` changed, then `invoked` also lose accuracy.
             if (i > 0) {
@@ -118,7 +118,7 @@ public class FailoverClusterInvoker<T> extends AbstractClusterInvoker<T> {
     private int calculateInvokeTimes(String methodName) {
         int len = getUrl().getMethodParameter(methodName, RETRIES_KEY, DEFAULT_RETRIES) + 1;
         RpcContext rpcContext = RpcContext.getClientAttachment();
-        Object retry = rpcContext.getObjectAttachment(RETRIES_KEY);
+        Object retry = rpcContext.getObjectAttachment(RETRIES_KEY);//todo [消费者调用10]获取调用尝试的次数
         if (retry instanceof Number) {
             len = ((Number) retry).intValue() + 1;
             rpcContext.removeAttachment(RETRIES_KEY);

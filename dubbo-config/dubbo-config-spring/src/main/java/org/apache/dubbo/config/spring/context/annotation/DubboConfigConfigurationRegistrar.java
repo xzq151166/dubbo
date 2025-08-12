@@ -34,7 +34,7 @@ import org.springframework.core.type.AnnotationMetadata;
  */
 public class DubboConfigConfigurationRegistrar implements ImportBeanDefinitionRegistrar {
 
-    @Override
+    @Override //todo [springboot集成2]通过继承ImportBeanDefinitionRegistrar，被spring进行模板调用，从而往beanfactory中注册bean定义，此方法会被spring的ConfigurationClassBeanDefinitionReader调用，以注解的方式注入
     public void registerBeanDefinitions(AnnotationMetadata importingClassMetadata, BeanDefinitionRegistry registry) {
         // initialize dubbo beans
         DubboSpringInitializer.initialize(registry);

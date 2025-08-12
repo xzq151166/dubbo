@@ -110,7 +110,7 @@ public class DubboDeployApplicationListener implements ApplicationListener<Appli
         ModuleDeployer deployer = moduleModel.getDeployer();
         Assert.notNull(deployer, "Module deployer is null");
         // start module
-        Future future = deployer.start();
+        Future future = deployer.start();//todo [springboot集成2.6]利用spring的监听器进行启动，把服务进行export和refre，注册启动各种服务
 
         // if the module does not start in background, await finish
         if (!deployer.isBackground()) {

@@ -51,7 +51,7 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_SCAN_PREFIX;
 @AutoConfigureAfter(DubboRelaxedBindingAutoConfiguration.class)
 @EnableConfigurationProperties(DubboConfigurationProperties.class)
 @EnableDubboConfig
-public class DubboAutoConfiguration {
+public class DubboAutoConfiguration {//todo [服务暴露1]提供者注解入口，实际上是通过DubboService来标注提供者的
 
     /**
      * Creates {@link ServiceAnnotationPostProcessor} Bean

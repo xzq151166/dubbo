@@ -95,7 +95,7 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
         ExchangeClient currentClient;
         if (clients.length == 1) {
             currentClient = clients[0];
-        } else {
+        } else {//todo [消费者调用7]负载均衡算法
             currentClient = clients[index.getAndIncrement() % clients.length];
         }
         try {
@@ -115,7 +115,7 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
                 return AsyncRpcResult.newDefaultAsyncResult(invocation);
             } else {
                 ExecutorService executor = getCallbackExecutor(getUrl(), inv);
-                CompletableFuture<AppResponse> appResponseFuture =
+                CompletableFuture<AppResponse> appResponseFuture =//todo [消费者调用8]通过NettyClient向提供者发起request
                     currentClient.request(inv, timeout, executor).thenApply(obj -> (AppResponse) obj);
                 // save for 2.6.x compatibility, for example, TraceFilter in Zipkin uses com.alibaba.xxx.FutureAdapter
                 FutureContext.getContext().setCompatibleFuture(appResponseFuture);

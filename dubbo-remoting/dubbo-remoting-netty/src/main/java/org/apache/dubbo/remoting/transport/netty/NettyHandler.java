@@ -98,7 +98,7 @@ public class NettyHandler extends SimpleChannelHandler {
     @Override
     public void messageReceived(ChannelHandlerContext ctx, MessageEvent e) throws Exception {
         NettyChannel channel = NettyChannel.getOrAddChannel(ctx.getChannel(), url, handler);
-        try {
+        try {//todo [dubbo响应1]reply方法就是普通rpc响应的源头，这里已经建立好了tcp连接，收取客户端请求踢得数据，在这里会触发netty的pipeline，从而触发编码、解码，业务处理等操作（执行顺序：MultiMessageHandler-》HeartbeatHandler-》AllChannelHandler-》DecodeHandler-》HeaderExchangeHandler-》handler0）
             handler.received(channel, e.getMessage());
         } finally {
             NettyChannel.removeChannelIfDisconnected(ctx.getChannel());

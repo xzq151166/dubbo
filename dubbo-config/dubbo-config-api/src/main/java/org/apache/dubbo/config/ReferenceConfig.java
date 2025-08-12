@@ -218,7 +218,7 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     @Override
-    public T get() {
+    public T get() {//todo [dubbo入口]dubbo的消费端代理获取（返回一个代理类）
         if (destroyed) {
             throw new IllegalStateException("The invoker of ReferenceConfig(" + url + ") has already destroyed!");
         }
@@ -228,7 +228,7 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
             getScopeModel().getDeployer().start();
 
             synchronized (this) {
-                if (ref == null) {
+                if (ref == null) {//todo [消费者调用1]get方法，如果没有初始化，会先进行初始化
                     init();
                 }
             }
@@ -296,7 +296,7 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
             repository.registerConsumer(consumerModel);
 
             serviceMetadata.getAttachments().putAll(referenceParameters);
-
+            //todo [export源码10]利用JavassistProxy创建代理消费者，这个跟提供者导出都引用经过了proxyFactory（消费者是getPoxy方法，提供者是getInvoker方法），显示了作者代码规划的功底和清晰的思路
             ref = createProxy(referenceParameters);
 
             serviceMetadata.setTarget(ref);
@@ -605,7 +605,7 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     private void createInvokerForRemote() {
         if (urls.size() == 1) {
             URL curUrl = urls.get(0);
-            invoker = protocolSPI.refer(interfaceClass, curUrl);
+            invoker = protocolSPI.refer(interfaceClass, curUrl);//todo [消费者调用3]利用spi创建invoker
             // registry url, mesh-enable and unloadClusterRelated is true, not need Cluster.
             if (!UrlUtils.isRegistry(curUrl) &&
                     !curUrl.getParameter(UNLOAD_CLUSTER_RELATED, false)) {
@@ -632,7 +632,7 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
                 // for multi-subscription scenario, use 'zone-aware' policy by default
                 String cluster = registryUrl.getParameter(CLUSTER_KEY, ZoneAwareCluster.NAME);
                 // The invoker wrap sequence would be: ZoneAwareClusterInvoker(StaticDirectory) -> FailoverClusterInvoker
-                // (RegistryDirectory, routing happens here) -> Invoker
+                // (RegistryDirectory, routing happens here) -> Invoker //todo [消费者调用3.1]注册FailOverClusterInvoker，处理客户端LoadBalance
                 invoker = Cluster.getCluster(registryUrl.getScopeModel(), cluster, false).join(new StaticDirectory(registryUrl, invokers), false);
             } else {
                 // not a registry url, must be direct invoke.

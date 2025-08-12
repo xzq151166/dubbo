@@ -229,7 +229,7 @@ public class ServiceConfigTest {
     public void testUnexport() throws Exception {
         System.setProperty(SHUTDOWN_WAIT_KEY, "0");
         try {
-            service.export();
+            service.export();//todo service.export(),这个是dubo入口方法，服务导出，注册
             service.unexport();
             Thread.sleep(1000);
             Mockito.verify(exporter, Mockito.atLeastOnce()).unexport();

@@ -163,7 +163,7 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
             .getMethodParameter(methodName, CLUSTER_STICKY_KEY, DEFAULT_CLUSTER_STICKY);
 
         //ignore overloaded method
-        if (stickyInvoker != null && !invokers.contains(stickyInvoker)) {
+        if (stickyInvoker != null && !invokers.contains(stickyInvoker)) {//todo 延迟和粘滞连接，为了尽可能让消费者尽可能的调用同一个提供者）分布式负载均衡算法，值得一看
             stickyInvoker = null;
         }
         //ignore concurrency problem
@@ -330,10 +330,10 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
 //        }
 
         InvocationProfilerUtils.enterDetailProfiler(invocation, () -> "Router route.");
-        List<Invoker<T>> invokers = list(invocation);
+        List<Invoker<T>> invokers = list(invocation);//todo [消费者调用12]route到一批invokers
         InvocationProfilerUtils.releaseDetailProfiler(invocation);
 
-        LoadBalance loadbalance = initLoadBalance(invokers, invocation);
+        LoadBalance loadbalance = initLoadBalance(invokers, invocation);//todo [消费者调用11]负载均衡器初始化
         RpcUtils.attachInvocationIdIfAsync(getUrl(), invocation);
 
         InvocationProfilerUtils.enterDetailProfiler(invocation, () -> "Cluster " + this.getClass().getName() + " invoke.");

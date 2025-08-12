@@ -29,7 +29,7 @@ public class TagStateRouterFactory extends CacheableStateRouterFactory {
 
     public static final String NAME = "tag";
 
-    @Override
+    @Override //todo [消费者调用1.7]从标签路由工厂获取标签路由器
     protected <T> StateRouter<T> createRouter(Class<T> interfaceClass, URL url) {
         return new TagStateRouter<T>(url);
     }

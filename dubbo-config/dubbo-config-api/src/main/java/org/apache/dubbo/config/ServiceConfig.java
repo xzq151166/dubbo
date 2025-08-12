@@ -157,7 +157,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
 
     @Override
     protected void postProcessAfterScopeModelChanged(ScopeModel oldScopeModel, ScopeModel newScopeModel) {
-        super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);
+        super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);//todo [服务暴露2]导出末端方法1：初始化proxyFactory和protocolSPI，这是最核心的代码了，这个默认的是JavassistProyFactory（会使用到javassist进行wapper，一大亮点）和DubboProtocol
         protocolSPI = this.getExtensionLoader(Protocol.class).getAdaptiveExtension();
         proxyFactory = this.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
     }
@@ -366,7 +366,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
             path = interfaceName;
         }
         doExportUrls();
-        exported();
+        exported();//todo [export源码3]导出url，在dubbo里面，url是非常重要的概念，经常会看到报错信息里面有一大串url，其实解释序列化了的url对象
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -403,7 +403,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                 // In case user specified path, register service one more time to map it to path.
                 repository.registerService(pathKey, interfaceClass);
             }
-            doExportUrlsFor1Protocol(protocolConfig, registryURLs);
+            doExportUrlsFor1Protocol(protocolConfig, registryURLs);//todo [springboot集成3.1]按照协议和需要注册的URLs进行导出
         }
 
         providerModel.setServiceUrls(urls);
@@ -416,10 +416,10 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         map.keySet().removeIf(key -> StringUtils.isEmpty(key) || StringUtils.isEmpty(map.get(key)));
         // init serviceMetadata attachments
         serviceMetadata.getAttachments().putAll(map);
-
+        //todo 构建url，这里会初始化DubboProtocol
         URL url = buildUrl(protocolConfig, map);
-
-        exportUrl(url, registryURLs);
+        //todo 导出url 这里会启动registryProtocol
+        exportUrl(url, registryURLs);//todo  [springboot集成3.2]这里会启动registryProtocol进行动态代理export
     }
 
     private Map<String, String> buildAttributes(ProtocolConfig protocolConfig) {
@@ -604,7 +604,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                     addParameter(IS_PU_SERVER_KEY, Boolean.TRUE.toString()).
                     removeParameter("ext.protocol").
                     build();
-                url = exportRemote(url, registryURLs);
+                url = exportRemote(url, registryURLs);//todo [springboot集成3.3]exportRemote，核心入口
                 if (!isGeneric(generic) && !getScopeModel().isInternal()) {
                     MetadataUtils.publishServiceDefinition(url, providerModel.getServiceModel(), getApplicationModel());
                 }
@@ -620,7 +620,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                             setProtocol(protocol).
                             build();
                         localUrl = exportRemote(localUrl, registryURLs);
-                        if (!isGeneric(generic) && !getScopeModel().isInternal()) {
+                        if (!isGeneric(generic) && !getScopeModel().isInternal()) {//todo [export源码5.5]将元数据进行发布，存储起来
                             MetadataUtils.publishServiceDefinition(localUrl, providerModel.getServiceModel(), getApplicationModel());
                         }
                         this.urls.add(localUrl);
@@ -680,11 +680,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void doExportUrl(URL url, boolean withMetaData) {
+    private void doExportUrl(URL url, boolean withMetaData) {//todo [springboot集成3.5]这里其实因为刚开始export的时候，是通过url.getProtocol="service-discovery-registry"，所以这里会真正使用到的procotol子类是RegistryProtocol，这里很关键
         Invoker<?> invoker = proxyFactory.getInvoker(ref, (Class) interfaceClass, url);
         if (withMetaData) {
             invoker = new DelegateProviderMetaDataInvoker(invoker, this);
-        }
+        }//todo [springboot集成3.4]执行导出的最后一环，我们需要关注proxyFactory和ProtocolSpi这两个最核心的类
         Exporter<?> exporter = protocolSPI.export(invoker);
         exporters.add(exporter);
     }
@@ -701,7 +701,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
             .build();
         local = local.setScopeModel(getScopeModel())
             .setServiceModel(providerModel);
-        doExportUrl(local, false);
+        doExportUrl(local, false);//todo [export源码6]进入到spi层面，默认是由dubboProtocol进行导出
         logger.info("Export dubbo service " + interfaceClass.getName() + " to local registry url : " + local);
     }
 

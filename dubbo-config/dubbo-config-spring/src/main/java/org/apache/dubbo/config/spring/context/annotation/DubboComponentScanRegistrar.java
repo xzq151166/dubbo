@@ -69,7 +69,8 @@ public class DubboComponentScanRegistrar implements ImportBeanDefinitionRegistra
      * @since 2.5.8
      */
     private void registerServiceAnnotationPostProcessor(Set<String> packagesToScan, BeanDefinitionRegistry registry) {
-
+        //todo [springboot集成2.2]这里注册了一个BeanDefinationBuilder，用于批量注册bean定义，包括Dubboreference和DubboResource，其实大多数框架结合spring的时候都不可避免要写BeanDefinitionBuilder，提供一个共bean定义生成的方法，其中beanDefination的ServiceAnnotationPostProcessor其实是bean定义中的核心逻辑承载点，这玩意直接决定了bean定义经过加载后的bean会变成什么东西，可能是一个类，也可能是一堆类
+        //todo [springboot集成9.1]注册一个用于分解@DubboService的processor，识别被@DubboService注解过得bean生成beanDefination
         BeanDefinitionBuilder builder = rootBeanDefinition(ServiceAnnotationPostProcessor.class);
         builder.addConstructorArgValue(packagesToScan);
         builder.setRole(BeanDefinition.ROLE_INFRASTRUCTURE);

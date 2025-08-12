@@ -211,7 +211,7 @@ public class FrameworkModel extends ScopeModel {
             if ((appModel = this.defaultAppModel) == null) {
                 synchronized (instLock) {
                     if (this.defaultAppModel == null) {
-                        this.defaultAppModel = newApplication();
+                        this.defaultAppModel = newApplication();//todo [bootstrap启动2]初始化的时候，需要构建newApplication,这里会调用applicationMoudle的initialize方法，会触发spii加载
                     }
                     appModel = this.defaultAppModel;
                 }

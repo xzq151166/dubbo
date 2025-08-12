@@ -99,12 +99,12 @@ public final class DubboBootstrap {
 
     protected final Environment environment;
 
-    private ApplicationDeployer applicationDeployer;
+    private ApplicationDeployer applicationDeployer;//todo [bootstrap启动1.1]dubbo的核心在这，是applicationDeployer，这个线程start是关键，bootstrap只是脱机状态下的一个简单包装，springboot并没有使用bootstrap
 
     /**
      * See {@link ApplicationModel} and {@link ExtensionLoader} for why DubboBootstrap is designed to be singleton.
      */
-    public static DubboBootstrap getInstance() {
+    public static DubboBootstrap getInstance() {//todo [bootstrap启动1]入口，https://www.cnblogs.com/shoshana-kong/p/14701272.html
         if (instance == null) {
             synchronized (DubboBootstrap.class) {
                 if (instance == null) {

@@ -152,7 +152,7 @@ public class ServiceAnnotationPostProcessor implements BeanDefinitionRegistryPos
     @Override
     public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) throws BeansException {
         this.registry = registry;
-        scanServiceBeans(resolvedPackagesToScan, registry);
+        scanServiceBeans(resolvedPackagesToScan, registry);//todo [springboot集成2.3]这里会扫描dubbo的service组件生成ServiceBean，这里很关键
     }
 
     @Override
@@ -195,7 +195,7 @@ public class ServiceAnnotationPostProcessor implements BeanDefinitionRegistryPos
             return;
         }
 
-        DubboClassPathBeanDefinitionScanner scanner =
+        DubboClassPathBeanDefinitionScanner scanner = //todo [springboot集成2.4]自定义scanner，避免使用默认的@Component注解的过滤器，进而改成@Service和@DubboService注解的filter，锁定特定注解进行扫描
                 new DubboClassPathBeanDefinitionScanner(registry, environment, resourceLoader);
 
         BeanNameGenerator beanNameGenerator = resolveBeanNameGenerator(registry);
@@ -234,7 +234,7 @@ public class ServiceAnnotationPostProcessor implements BeanDefinitionRegistryPos
                 }
 
                 for (BeanDefinitionHolder beanDefinitionHolder : beanDefinitionHolders) {
-                    processScannedBeanDefinition(beanDefinitionHolder);
+                    processScannedBeanDefinition(beanDefinitionHolder);//todo [springboot集成2.5]最终会生成ServiceBean，这个ServcieBean是要用来注册到zookeeper或者Nacos中进行服务暴露的，所以属于dubbo体系内的组件，但是在spring中也是一个bean，这个通过ServiceBean中的ref属性可以关联到spring的bean，同理@DubboRefrence也是一样，只不过生成的是RefrenceBean而已
                     servicePackagesHolder.addScannedClass(beanDefinitionHolder.getBeanDefinition().getBeanClassName());
                 }
             } else {

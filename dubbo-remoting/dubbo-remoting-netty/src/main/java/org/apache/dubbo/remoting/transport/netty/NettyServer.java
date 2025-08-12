@@ -94,7 +94,7 @@ public class NettyServer extends AbstractServer implements RemotingServer {
                 }*/
                 pipeline.addLast("decoder", adapter.getDecoder());
                 pipeline.addLast("encoder", adapter.getEncoder());
-                pipeline.addLast("handler", nettyHandler);
+                pipeline.addLast("handler", nettyHandler);//todo [server创建源码5]ExchangeHandlerAdaptor被结合之处
                 return pipeline;
             }
         });

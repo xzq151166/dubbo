@@ -78,7 +78,7 @@ public class NettyClient extends AbstractClient {
             public ChannelPipeline getPipeline() {
                 NettyCodecAdapter adapter = new NettyCodecAdapter(getCodec(), getUrl(), NettyClient.this);
                 ChannelPipeline pipeline = Channels.pipeline();
-                pipeline.addLast("decoder", adapter.getDecoder());
+                pipeline.addLast("decoder", adapter.getDecoder());//todo [序列化3]客户端编解码器，这里面就承载了序列化的内容
                 pipeline.addLast("encoder", adapter.getEncoder());
                 pipeline.addLast("handler", nettyHandler);
                 return pipeline;

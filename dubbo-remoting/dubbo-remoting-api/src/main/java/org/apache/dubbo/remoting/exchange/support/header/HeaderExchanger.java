@@ -46,9 +46,9 @@ public class HeaderExchanger implements Exchanger {
     public ExchangeServer bind(URL url, ExchangeHandler handler) throws RemotingException {
         ExchangeServer server;
         boolean isPuServerKey = url.getParameter(IS_PU_SERVER_KEY, false);
-        if(isPuServerKey) {
+        if(isPuServerKey) {//todo [server创建源码2]利用netty创建HeaderExchangeServer，这里使用了责任链模式、装饰者模式
             server = new HeaderExchangeServer(PortUnificationExchanger.bind(url, new DecodeHandler(new HeaderExchangeHandler(handler))));
-        }else {
+        }else {//todo [server创建源码3]其实最后主要的处理逻辑就是AllDispatcher（AllChannelHandler）去包装了ExchangeHandlerAdapter，承载了主体业务逻辑
             server = new HeaderExchangeServer(Transporters.bind(url, new DecodeHandler(new HeaderExchangeHandler(handler))));
         }
         return server;

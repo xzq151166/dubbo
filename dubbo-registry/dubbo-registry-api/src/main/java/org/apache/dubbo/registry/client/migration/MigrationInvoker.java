@@ -457,7 +457,7 @@ public class MigrationInvoker<T> implements MigrationClusterInvoker<T> {
             if (invoker != null) {
                 invoker.destroy();
             }
-            invoker = registryProtocol.getInvoker(cluster, registry, type, url);
+            invoker = registryProtocol.getInvoker(cluster, registry, type, url);//todo [消费者调用1.5]这里会组装路由
         }
         setListener(invoker, () -> {
             latch.countDown();

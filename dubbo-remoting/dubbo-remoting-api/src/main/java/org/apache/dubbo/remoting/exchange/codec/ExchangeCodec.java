@@ -226,7 +226,7 @@ public class ExchangeCodec extends TelnetCodec {
     }
 
     protected void encodeRequest(Channel channel, ChannelBuffer buffer, Request req) throws IOException {
-        Serialization serialization = getSerialization(channel, req);
+        Serialization serialization = getSerialization(channel, req);//todo  [序列化5]DubboCodec承载了序列化逻辑，这里是encodeRequest,编码逻辑，使用了url的serialization
         // header.
         byte[] header = new byte[HEADER_LENGTH];
         // set magic number.
@@ -254,7 +254,7 @@ public class ExchangeCodec extends TelnetCodec {
             // heartbeat request data is always null
             bos.write(CodecSupport.getNullBytesOf(serialization));
         } else {
-            ObjectOutput out = serialization.serialize(channel.getUrl(), bos);
+            ObjectOutput out = serialization.serialize(channel.getUrl(), bos);//todo [序列化6]核心serialization的执行点入口，正式序列化逻辑
             if (req.isEvent()) {
                 encodeEventData(channel, out, req.getData());
             } else {

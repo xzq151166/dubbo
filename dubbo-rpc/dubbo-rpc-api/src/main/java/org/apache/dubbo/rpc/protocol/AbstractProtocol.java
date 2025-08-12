@@ -166,7 +166,7 @@ public abstract class AbstractProtocol implements Protocol, ScopeModelAware {
                 return;
             }
 
-            for (Class c : optimizer.getSerializableClasses()) {
+            for (Class c : optimizer.getSerializableClasses()) {//todo [序列化1]会把优化器指定的类加载到序列化注册器中，专门处理序列化，源码中没有明确引用，那是因为没有实现默认的序列化优化器，这个跟第三方包结合起来就可以
                 SerializableClassRegistry.registerClass(c);
             }
 

@@ -175,7 +175,7 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
      * Initialize
      */
     @Override
-    public void initialize() {
+    public void initialize() {//todo [bootstrap启动4]DefaultApplicationDeployer初始化部署，这里包含注册中心启动，applicationConfig加载，元数据加载等等初始化
         if (initialized) {
             return;
         }
@@ -187,9 +187,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
             // register shutdown hook
             registerShutdownHook();
 
-            startConfigCenter();
+            startConfigCenter();//todo [Springboot集成8]注册中心启动
 
-            loadApplicationConfigs();
+            loadApplicationConfigs();//todo [Springboot集成9]各种配置加载，比如registry、protocol、monitor、metrics等等
 
             initModuleDeployers();
 
@@ -509,7 +509,7 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
      * @return
      */
     @Override
-    public Future start() {
+    public Future start() {//todo [bootstrap启动3]start方法启动，在spring也是通过构建了DefaultApplicationDeployer，然后start的
         synchronized (startLock) {
             if (isStopping() || isStopped() || isFailed()) {
                 throw new IllegalStateException(getIdentifier() + " is stopping or stopped, can not start again");

@@ -77,7 +77,7 @@ public interface DubboBeanUtils {
         registerInfrastructureBean(registry, DubboConfigAliasPostProcessor.BEAN_NAME,
             DubboConfigAliasPostProcessor.class);
 
-        // register ApplicationListeners
+        // register ApplicationListeners //todo [springboot集成7]注册中心，模块化、配置加载这里使用监听器集成在spring启动流程里，监听到spring启动后，这里也会触发onApplicationEvent 方法，从而触发start
         registerInfrastructureBean(registry, DubboDeployApplicationListener.class.getName(), DubboDeployApplicationListener.class);
         registerInfrastructureBean(registry, DubboConfigApplicationListener.class.getName(), DubboConfigApplicationListener.class);
 

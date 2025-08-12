@@ -99,7 +99,7 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         // find handler by message class.
         Object msg = req.getData();
         try {
-            CompletionStage<Object> future = handler.reply(channel, msg);
+            CompletionStage<Object> future = handler.reply(channel, msg);//todo [dubbo响应6]正式入口
             future.whenComplete((appResult, t) -> {
                 try {
                     if (t == null) {
@@ -173,13 +173,13 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
             if (request.isEvent()) {
                 handlerEvent(channel, request);
             } else {
-                if (request.isTwoWay()) {
+                if (request.isTwoWay()) {//todo [dubbo响应4]handleRequest响应，开始进入ExchangeHandlerAdapter的reply方法
                     handleRequest(exchangeChannel, request);
                 } else {
                     handler.received(exchangeChannel, request.getData());
                 }
             }
-        } else if (message instanceof Response) {
+        } else if (message instanceof Response) {//todo [dubbo响应5]提供者和消费者均通过headerExchangeHnadler来进行信息接收，作为提供者，接收到的自然就是request，而对于消费者，接收到的则是response，这个取决于客户端的身份
             handleResponse(channel, (Response) message);
         } else if (message instanceof String) {
             if (isClientSide(channel)) {

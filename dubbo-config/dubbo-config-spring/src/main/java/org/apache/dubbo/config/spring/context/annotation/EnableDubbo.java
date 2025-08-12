@@ -41,7 +41,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Inherited
 @Documented
-@EnableDubboConfig
+@EnableDubboConfig //todo [springboot启动2]两个核心注解，EnableDubboConfig属于配置加载注册，比如zookeeper，dubboi本身的配置等等，dubboComponentScan则是对dubbo的bean（生产者和消费者进行注册），二者注册的侧重点点不一样
 @DubboComponentScan
 public @interface EnableDubbo {
 

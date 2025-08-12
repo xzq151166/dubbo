@@ -281,7 +281,7 @@ public abstract class AbstractMetadataReport implements MetadataReport {
             failedReports.remove(providerMetadataIdentifier);
             String data = JsonUtils.getJson().toJson(serviceDefinition);
             doStoreProviderMetadata(providerMetadataIdentifier, data);
-            saveProperties(providerMetadataIdentifier, data, true, !syncReport);
+            saveProperties(providerMetadataIdentifier, data, true, !syncReport);//todo [export源码5.6]保存元数据到注册中心，zookeeper，redis之流
         } catch (Exception e) {
             // retry again. If failed again, throw exception.
             failedReports.put(providerMetadataIdentifier, serviceDefinition);

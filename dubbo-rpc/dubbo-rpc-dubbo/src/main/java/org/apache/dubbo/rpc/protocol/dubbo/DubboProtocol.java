@@ -113,7 +113,7 @@ public class DubboProtocol extends AbstractProtocol {
 
     private final ExchangeHandler requestHandler = new ExchangeHandlerAdapter() {
 
-        @Override
+        @Override//todo [server创建源码4]这里ExchangehandlerAdapter就是定义了server如何应对客户端的网络连接和请求，处理，比如connect、disconnect、业务请求等等，这个ExchangeHandlerAdapter会被包装到netty中的handler中去，也算是开源框架跟netty的一次经典集成
         public CompletableFuture<Object> reply(ExchangeChannel channel, Object message) throws RemotingException {
 
             if (!(message instanceof Invocation)) {
@@ -123,7 +123,7 @@ public class DubboProtocol extends AbstractProtocol {
             }
 
             Invocation inv = (Invocation) message;
-            Invoker<?> invoker = getInvoker(channel, inv);
+            Invoker<?> invoker = getInvoker(channel, inv);//todo [dubbo响应7]reply方法就是普通rpc响应的源头，在这之前都是netty编码解码之类的操作，这里通过url去获取导出的invoker
             inv.setServiceModel(invoker.getUrl().getServiceModel());
             // switch TCCL
             if (invoker.getUrl().getServiceModel() != null) {
@@ -168,7 +168,7 @@ public class DubboProtocol extends AbstractProtocol {
         }
 
         @Override
-        public void connected(Channel channel) throws RemotingException {
+        public void connected(Channel channel) throws RemotingException {//todo HeaderExchangeHandler 的connected收到消费端信息后会执行这个方法用于response
             invoke(channel, ON_CONNECT_KEY);
         }
 
@@ -327,8 +327,8 @@ public class DubboProtocol extends AbstractProtocol {
             }
         }
 
-        openServer(url);
-        optimizeSerialization(url);
+        openServer(url);//todo 开启NettySever，这里使用了netty
+        optimizeSerialization(url);//todo [export源码8]将指定的序列化实现类通过类加载器加载到jvm
 
         return exporter;
     }
@@ -346,7 +346,7 @@ public class DubboProtocol extends AbstractProtocol {
                 synchronized (this) {
                     server = serverMap.get(key);
                     if (server == null) {
-                        serverMap.put(key, createServer(url));
+                        serverMap.put(key, createServer(url));//todo [export源码7]export操作，会根据host+port为key去获取服务器，如果没有开启的服务器，就启动服务器
                         return;
                     }
                 }
@@ -378,7 +378,7 @@ public class DubboProtocol extends AbstractProtocol {
         }
 
         ExchangeServer server;
-        try {
+        try {//todo [server创建源码1]入口，根据url和ExchangeHandlerAdapter包装的请求处理类进行创建，这个就是所谓的Exchange层，紧接着会进入HeadExchange逻辑,可以先看dubbo的架构：https://www.cnblogs.com/shoshana-kong/p/14701272.html
             server = Exchangers.bind(url, requestHandler);
         } catch (RemotingException e) {
             throw new RpcException("Fail to start server(url: " + url + ") " + e.getMessage(), e);
@@ -396,7 +396,7 @@ public class DubboProtocol extends AbstractProtocol {
 
 
     @Override
-    public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
+    public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {//todo [消费者调用2]refer入口
         checkDestroyed();
         return protocolBindingRefer(type, url);
     }
@@ -476,7 +476,7 @@ public class DubboProtocol extends AbstractProtocol {
                     }
                 } else if (clients == PENDING_OBJECT) {
                     try {
-                        referenceClientMap.wait();
+                        referenceClientMap.wait();//todo [消费者调用3.2]利用消费者线程针对每个address创建clientList,也就是所谓的单一长连接，其中前一个线程正在pending创建clientList的时候，其他线程暂时处于等待状态
                     } catch (InterruptedException ignored) {
                     }
                 } else {
@@ -572,7 +572,7 @@ public class DubboProtocol extends AbstractProtocol {
      * @return
      */
     private ReferenceCountExchangeClient buildReferenceCountExchangeClient(URL url) {
-        ExchangeClient exchangeClient = initClient(url);
+        ExchangeClient exchangeClient = initClient(url);//todo [消费者调用4]初始化ExchangeClient
         ReferenceCountExchangeClient client = new ReferenceCountExchangeClient(exchangeClient, DubboCodec.NAME);
         // read configs
         int shutdownTimeout = ConfigurationUtils.getServerShutdownTimeout(url.getScopeModel());
@@ -608,7 +608,7 @@ public class DubboProtocol extends AbstractProtocol {
             // connection should be lazy
             return url.getParameter(LAZY_CONNECT_KEY, false)
                 ? new LazyConnectExchangeClient(url, requestHandler)
-                : Exchangers.connect(url, requestHandler);
+                : Exchangers.connect(url, requestHandler);//todo [消费者调用5]使用exchanges.connect初始化client
         } catch (RemotingException e) {
             throw new RpcException("Fail to create remoting client for service(" + url + "): " + e.getMessage(), e);
         }

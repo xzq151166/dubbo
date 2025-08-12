@@ -174,7 +174,7 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
                 + ", dubbo version is " + Version.getVersion() + ", this invoker should not be used any longer");
         }
 
-        RpcInvocation invocation = (RpcInvocation) inv;
+        RpcInvocation invocation = (RpcInvocation) inv;//todo [消费者调用6]invoke入口，是从抽象类abstractInvoker的invoker方法进入的
 
         // prepare rpc invocation
         prepareInvocation(invocation);
@@ -260,7 +260,7 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
              * must call {@link java.util.concurrent.CompletableFuture#get(long, TimeUnit)} because
              * {@link java.util.concurrent.CompletableFuture#get()} was proved to have serious performance drop.
              */
-            Object timeout = invocation.getObjectAttachmentWithoutConvert(TIMEOUT_KEY);
+            Object timeout = invocation.getObjectAttachmentWithoutConvert(TIMEOUT_KEY);//todo [消费者调用9]时长限制
             if (timeout instanceof Integer) {
                 asyncResult.get((Integer) timeout, TimeUnit.MILLISECONDS);
             } else {

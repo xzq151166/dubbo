@@ -101,7 +101,7 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILE
  * @see org.apache.dubbo.common.extension.Adaptive
  * @see org.apache.dubbo.common.extension.Activate
  */
-public class ExtensionLoader<T> {
+public class ExtensionLoader<T> {//todo spi加载类，相当于java中的serviceLoader
 
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ExtensionLoader.class);
 
@@ -711,7 +711,7 @@ public class ExtensionLoader<T> {
     @SuppressWarnings("unchecked")
     public T getAdaptiveExtension() {
         checkDestroyed();
-        Object instance = cachedAdaptiveInstance.get();
+        Object instance = cachedAdaptiveInstance.get();//todo dubbo3.0扩展点适配器入口，用于动态生成适配器类，加载spi 扩展点入口，获取适配器
         if (instance == null) {
             if (createAdaptiveInstanceError != null) {
                 throw new IllegalStateException("Failed to create adaptive instance: " +
@@ -780,7 +780,7 @@ public class ExtensionLoader<T> {
                 List<Class<?>> wrapperClassesList = new ArrayList<>();
                 if (cachedWrapperClasses != null) {
                     wrapperClassesList.addAll(cachedWrapperClasses);
-                    wrapperClassesList.sort(WrapperComparator.COMPARATOR);
+                    wrapperClassesList.sort(WrapperComparator.COMPARATOR);//todo [invoker经典包装4]包装所谓的ProtocolFilterWrapper和ProtocolListenWarpper并且制定顺序
                     Collections.reverse(wrapperClassesList);
                 }
 
@@ -845,7 +845,7 @@ public class ExtensionLoader<T> {
 
         try {
             for (Method method : instance.getClass().getMethods()) {
-                if (!isSetter(method)) {
+                if (!isSetter(method)) {//todo [springboot集成3.9]扩展器注入setter方法的属性，比如registryProtocol初始化的时候，会注入protocol属性，就是通过setterProtocol方法动态注入的，就是在这里，并且其注入的是Protocol$Adaptive，是一个代理类，而不是具体的Protocol实现类
                     continue;
                 }
                 /**

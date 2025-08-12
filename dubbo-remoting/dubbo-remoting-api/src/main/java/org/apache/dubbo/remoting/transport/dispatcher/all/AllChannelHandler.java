@@ -48,7 +48,7 @@ public class AllChannelHandler extends WrappedChannelHandler {
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         ExecutorService executor = getSharedExecutorService();
-        try {
+        try {//todo [dubbo相应1.1]这里用户获取线程池，可以用于设置线程池
             executor.execute(new ChannelEventRunnable(channel, handler, ChannelState.DISCONNECTED));
         } catch (Throwable t) {
             throw new ExecutionException("disconnect event", channel, getClass() + " error when process disconnected event .", t);
@@ -58,7 +58,7 @@ public class AllChannelHandler extends WrappedChannelHandler {
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         ExecutorService executor = getPreferredExecutorService(message);
-        try {
+        try {//todo [dubbo响应2]业务逻辑runnable提交到线程池中进行执行
             executor.execute(new ChannelEventRunnable(channel, handler, ChannelState.RECEIVED, message));
         } catch (Throwable t) {
             if(message instanceof Request && t instanceof RejectedExecutionException){

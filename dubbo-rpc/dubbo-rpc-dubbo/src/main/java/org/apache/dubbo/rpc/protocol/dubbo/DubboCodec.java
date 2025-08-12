@@ -187,14 +187,14 @@ public class DubboCodec extends ExchangeCodec {
         encodeResponseData(channel, out, data, DUBBO_VERSION);
     }
 
-    @Override
+    @Override //todo [序列化7]实际序列化的核心逻辑，这里主要是关注body，而不同的序列化技术则由不同的ObjectOutPut对象前置操作的时候进行了包装处理。这是不同序列化技术的核心区别，也是扩展良好的底层原理
     protected void encodeRequestData(Channel channel, ObjectOutput out, Object data, String version) throws IOException {
-        RpcInvocation inv = (RpcInvocation) data;
+        RpcInvocation inv = (RpcInvocation) data;//todo RpcInvocation是消费者端信息交互的统一载体，这里其实就是把RpcInvocation的信息给序序列化了，dubbo内部所有的RPC请求都会同意封装成RpcInvocation，所以这里可以强转化
 
         out.writeUTF(version);
         // https://github.com/apache/dubbo/issues/6138
         String serviceName = inv.getAttachment(INTERFACE_KEY);
-        if (serviceName == null) {
+        if (serviceName == null) {// todo rpc核心序列化实现，把类，方法名，参数都序列化成二进制流，服务端会解析他们然后进行调用，获取到值然后传递到客户端
             serviceName = inv.getAttachment(PATH_KEY);
         }
         out.writeUTF(serviceName);

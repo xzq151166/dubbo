@@ -55,7 +55,7 @@ final class NettyCodecAdapter {
     private final int bufferSize;
 
     private final org.apache.dubbo.remoting.ChannelHandler handler;
-
+    // todo [序列化4]netty编码适配器，这里的codec应该就是序列化的承载方
     public NettyCodecAdapter(Codec2 codec, URL url, org.apache.dubbo.remoting.ChannelHandler handler) {
         this.codec = codec;
         this.url = url;

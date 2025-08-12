@@ -58,7 +58,7 @@ public class ChannelEventRunnable implements Runnable {
         InternalThreadLocal.removeAll();
         if (state == ChannelState.RECEIVED) {
             try {
-                handler.received(channel, message);
+                handler.received(channel, message);//todo [dubbo响应3]正常请求的响应入口handler.received方法
             } catch (Exception e) {
                 logger.warn(TRANSPORT_UNEXPECTED_EXCEPTION, "", "", "ChannelEventRunnable handle " + state + " operation error, channel is " + channel
                     + ", message is " + message, e);

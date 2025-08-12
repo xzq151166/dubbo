@@ -68,7 +68,7 @@ import java.lang.annotation.Target;
 @Inherited
 @Documented
 @Import(DubboConfigConfigurationRegistrar.class)
-public @interface EnableDubboConfig {
+public @interface EnableDubboConfig {//todo [springboot集成1]springboot集成dubbo的原理入口，这个注解会导入相关的dubbo组件的bean定义，两个核心注解，EnableDubboConfig属于配置加载注册，比如zookeeper，dubboi本身的配置等等，dubboComponentScan则是对dubbo的bean（生产者和消费者进行注册），二者注册的侧重点点不一样
 
     /**
      * It indicates whether binding to multiple Spring Beans.

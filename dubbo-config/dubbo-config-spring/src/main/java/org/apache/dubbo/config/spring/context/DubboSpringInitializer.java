@@ -60,7 +60,7 @@ public class DubboSpringInitializer {
         ConfigurableListableBeanFactory beanFactory = findBeanFactory(registry);
 
         // init dubbo context
-        initContext(context, registry, beanFactory);
+        initContext(context, registry, beanFactory);//todo [springboot集成3]这里是初始化dubbo组件的入口
     }
 
     public static boolean remove(BeanDefinitionRegistry registry) {
@@ -140,7 +140,7 @@ public class DubboSpringInitializer {
         context.markAsBound();
 
         // register common beans
-        DubboBeanUtils.registerCommonBeans(registry);
+        DubboBeanUtils.registerCommonBeans(registry);//todo [springboot集成6]DubboService注解处理的Processor，既收集了service也解析了，继承了InitializingBean，会调afterPropeiesSet方法 ServiceAnnotationPostProcessor.java:106[springboot集成4]这个地方时加载dubbo配置的核心入口
     }
 
     private static String safeGetModelDesc(ScopeModel scopeModel) {

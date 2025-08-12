@@ -54,7 +54,7 @@ public class MigrationRuleHandler<T> {
             logger.error("Failed to get step and threshold info from rule: " + rule, e);
         }
 
-        if (refreshInvoker(step, threshold, rule)) {
+        if (refreshInvoker(step, threshold, rule)) {//todo [消费者调用1.3]这里是组装路由路口
             // refresh success, update rule
             setMigrationRule(rule);
         }

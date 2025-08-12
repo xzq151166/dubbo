@@ -464,7 +464,7 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     @Override
     @SuppressWarnings("unchecked")
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
-        url = getRegistryUrl(url);
+        url = getRegistryUrl(url);//todo [消费者调用1.1]先要经历RegistryProtocol的处理，要把route之类的属性给装配上
         Registry registry = getRegistry(url);
         if (RegistryService.class.equals(type)) {
             return proxyFactory.getInvoker((T) registry, type, url);
@@ -498,7 +498,7 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         );
         url = url.putAttribute(CONSUMER_URL_KEY, consumerUrl);
         ClusterInvoker<T> migrationInvoker = getMigrationInvoker(this, cluster, registry, type, url, consumerUrl);
-        return interceptInvoker(migrationInvoker, url, consumerUrl);
+        return interceptInvoker(migrationInvoker, url, consumerUrl);//todo [消费者调用1.2]组装invoker，组装路由
     }
 
     private String getPath(Map<String, String> parameters, Class<?> type) {
@@ -562,7 +562,7 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             directory.setRegisteredConsumerUrl(urlToRegistry);
             registry.register(directory.getRegisteredConsumerUrl());
         }
-        directory.buildRouterChain(urlToRegistry);
+        directory.buildRouterChain(urlToRegistry);//todo [消费者调用1.6]组装路由入口
         directory.subscribe(toSubscribeUrl(urlToRegistry));
 
         return (ClusterInvoker<T>) cluster.join(directory, true);
